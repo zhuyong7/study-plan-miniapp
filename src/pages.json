@@ -1,0 +1,55 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "学习计划",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/plan/plan",
+      "style": {
+        "navigationBarTitleText": "学习计划"
+      }
+    },
+    {
+      "path": "pages/rewards/rewards",
+      "style": {
+        "navigationBarTitleText": "金币市场"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "学习计划",
+    "navigationBarBackgroundColor": "#7DD3FC",
+    "backgroundColor": "#F5F5F5"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#0f766e",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/plan/plan",
+        "text": "学习计划",
+        "iconPath": "public/plan.png",
+        "selectedIconPath": "public/plan-active.png"
+      },
+      {
+        "pagePath": "pages/rewards/rewards",
+        "text": "金币市场",
+        "iconPath": "public/rewards.png",
+        "selectedIconPath": "public/rewards-active.png"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "rewards",
+  "version": "1.0.0",
+  "description": "奖励市场云函数（独立入口，兼容旧调用方式）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
