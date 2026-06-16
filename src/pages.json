@@ -9,8 +9,7 @@
     {
       "path": "pages/login/login",
       "style": {
-        "navigationBarTitleText": "学习计划",
-        "navigationStyle": "custom"
+        "navigationBarTitleText": "学习计划"
       }
     },
     {
@@ -41,14 +40,14 @@
       {
         "pagePath": "pages/plan/plan",
         "text": "学习计划",
-        "iconPath": "public/plan.png",
-        "selectedIconPath": "public/plan-active.png"
+        "iconPath": "static/tabbar/plan.png",
+        "selectedIconPath": "static/tabbar/plan-active.png"
       },
       {
         "pagePath": "pages/rewards/rewards",
         "text": "金币市场",
-        "iconPath": "public/rewards.png",
-        "selectedIconPath": "public/rewards-active.png"
+        "iconPath": "static/tabbar/rewards.png",
+        "selectedIconPath": "static/tabbar/rewards-active.png"
       }
     ]
   }

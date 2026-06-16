@@ -112,7 +112,7 @@ import { ref, computed, onMounted } from 'vue'
 import CoinStepper from '@/components/CoinStepper.vue'
 import { useRewards } from '@/composables/useRewards'
 
-const { rewardSummary, marketSaving, fetchRewards, addMarketReward, deleteMarketReward, redeemReward } = useRewards('child')
+const { rewardSummary, marketSaving, fetchRewards, addMarketReward, deleteMarketReward, redeemReward } = useRewards()
 
 const customRewardName = ref('')
 const customRewardCost = ref(1)
@@ -152,13 +152,14 @@ onMounted(async () => {
 .rewards-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  width: 100%;
   background: linear-gradient(135deg, #7dd3fc 0%, #b9fbc0 48%, #fff1a8 100%);
 }
 
 .main-scroll {
   flex: 1;
-  padding: 0 24rpx 24rpx;
+  padding: 0 20rpx 20rpx;
   overflow-y: auto;
 }
 

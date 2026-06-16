@@ -1,53 +1,70 @@
 /**
- * 认证 Composable - 微信登录流程
+ * 认证 Composable - 纯前端模拟登录（不依赖云函数/后端）
  */
 import { ref } from 'vue'
 import type { UserCredentials } from '@/types'
-
-const LOGIN_CLOUD_FUNC = 'login'
 
 export function useAuth() {
   const loginLoading = ref(false)
 
   /**
-   * 微信登录
+   * 根据输入的用户名返回对应角色
    */
-  async function login(): Promise<UserCredentials | null> {
+  function parseRole(input: string): { role: string; nickname: string } {
+    const name = input.trim()
+    if (!name) return { role: 'child', nickname: '小朋友' }
+    if (name === 'admin') return { role: 'admin', nickname: '家长' }
+    return { role: 'child', nickname: name }
+  }
+
+  /**
+   * 模拟登录（纯前端，无网络请求）
+   * @param username 用户输入的用户名
+   */
+  async function login(username?: string): Promise<UserCredentials | null> {
     loginLoading.value = true
     try {
       // #ifdef MP-WEIXIN
-      const loginRes = await new Promise<WechatMiniprogram.LoginRes>((resolve, reject) => {
-        wx.login({ success: resolve, fail: reject })
-      })
-
-      const result: any = await new Promise((resolve, reject) => {
-        uni.cloud.callFunction({
-          name: LOGIN_CLOUD_FUNC,
-          data: { code: loginRes.code },
-        }).then(resolve).catch(reject)
-      })
-
-      if (result.errCode !== undefined && result.errCode !== 0) {
-        throw new Error(result.errMsg || '登录失败')
+      // 小程序端仍获取 wx.login code 作为标识
+      let sessionKey = ''
+      try {
+        const loginRes = await new Promise<WechatMiniprogram.LoginRes>((resolve, reject) => {
+          wx.login({ success: resolve, fail: reject })
+        })
+        sessionKey = loginRes.code || ''
+      } catch {
+        // wx.login 失败也继续
       }
 
-      const credentials = result.credentials as UserCredentials
-      uni.setStorageSync('openid', credentials.openid)
-      uni.setStorageSync('role', credentials.role)
-      uni.setStorageSync('nickname', credentials.nickname || 'child')
-      return credentials
       // #endif
 
       // #ifndef MP-WEIXIN
-      // H5 模拟登录
-      const openid = `h5_${Date.now()}`
-      const role = 'child'
-      const nickname = '小朋友'
+      // H5 端直接用时间戳
+      const sessionKey = `h5_${Date.now()}`
+      // #endif
+
+      // 根据用户名判断角色
+      const inputName = (username ?? '').trim()
+      let role: string
+      let nickname: string
+
+      if (!inputName) {
+        role = 'child'
+        nickname = '小朋友'
+      } else if (inputName === 'admin') {
+        role = 'admin'
+        nickname = '家长'
+      } else {
+        role = 'child'
+        nickname = inputName
+      }
+
+      const openid = `local_${sessionKey || Date.now()}`
+
       uni.setStorageSync('openid', openid)
       uni.setStorageSync('role', role)
       uni.setStorageSync('nickname', nickname)
       return { openid, role, nickname }
-      // #endif
     } catch (error) {
       uni.showToast({ title: (error as Error).message || '登录失败', icon: 'none' })
       return null
@@ -70,7 +87,6 @@ export function useAuth() {
    */
   function restoreSession(): boolean {
     const openid = uni.getStorageSync('openid')
-    const role = uni.getStorageSync('role')
     if (openid) {
       return true
     }

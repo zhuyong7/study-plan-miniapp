@@ -109,7 +109,7 @@
       </view>
 
       <!-- 任务列表 -->
-      <view v-else class="tasks-list" v-show="true">
+      <view v-else class="tasks-list">
         <view v-for="task in tasks" :key="task.id" :class="['task-item', { done: task.done, locked: !canCheckIn }]">
           <view class="task-main" @click="handleTaskClick(task)">
             <text class="task-status">{{ task.done ? '⭐' : canCheckIn ? '📘' : '🔒' }}</text>
@@ -240,18 +240,16 @@ const TASK_PRESETS = [
 
 // ===== 状态 =====
 const selectedDate = ref(getLocalDateString())
-const selectedTaskName = ref(TASK_PRESET_DEFAULT)
+const selectedTaskName = ref(TASK_PRESETS[0])
 const customTaskMode = ref(false)
 const taskCoins = ref(1)
 const commonWeekTasks = ref('')
 const currentNickname = ref(uni.getStorageSync('nickname') || 'child')
 
-const TASK_PRESET_DEFAULT = TASK_PRESETS[0]
-
 // ===== 从 composables 获取 =====
 const {
   tasks,
-  weekPlan,
+  plans,
   loading,
   weekLoading,
   saving,
@@ -276,11 +274,30 @@ const {
 // 周编辑器天数
 const weekEditorDays = ref<Array<{ date: string; text: string }>>([])
 
+// ===== 初始化周编辑器 =====
+function initWeekEditor() {
+  const d = new Date(`${selectedDate.value}T00:00:00`)
+  const dayOfWeek = d.getDay()
+  const monday = new Date(d)
+  monday.setDate(d.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
+  weekEditorDays.value = []
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(monday)
+    day.setDate(monday.getDate() + i)
+    const dateStr = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`
+    const plan = plans.value?.[dateStr]
+    weekEditorDays.value.push({
+      date: dateStr,
+      text: (plan?.tasks || []).map((t: any) => `${t.name} | ${t.coins}`).join('\n'),
+    })
+  }
+}
+
 // ===== 奖励 =====
 const rewardBalance = ref(0)
 
 async function fetchRewards() {
-  const { rewardSummary, fetchRewards: doFetch } = useRewards('child')
+  const { rewardSummary, fetchRewards: doFetch } = useRewards()
   await doFetch()
   if (rewardSummary.value) {
     rewardBalance.value = rewardSummary.value.balance
@@ -341,6 +358,7 @@ async function onDateChange(e: any) {
 
 async function loadSelectedDate() {
   await Promise.all([fetchPlan(), fetchWeekPlan(), fetchRewards()])
+  initWeekEditor()
 }
 
 function selectPresetTask(taskName: string) {
@@ -421,7 +439,6 @@ function handleLogout() {
 
 // ===== 生命周期 =====
 onMounted(async () => {
-  // 检查登录状态
   const openid = uni.getStorageSync('openid')
   if (!openid) {
     uni.reLaunch({ url: '/pages/login/login' })
@@ -435,10 +452,9 @@ onMounted(async () => {
 .plan-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  width: 100%;
   background: linear-gradient(135deg, #7dd3fc 0%, #b9fbc0 48%, #fff1a8 100%);
-  position: relative;
-  overflow: hidden;
 }
 
 /* 天空装饰 */
@@ -550,11 +566,11 @@ onMounted(async () => {
 
 /* 主滚动区 */
 .main-scroll {
-  position: relative;
-  z-index: 1;
   flex: 1;
-  padding: 0 24rpx 24rpx;
+  width: 100%;
+  padding: 0 20rpx 20rpx;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 /* 添加任务面板 */
@@ -805,8 +821,8 @@ onMounted(async () => {
 
 /* 周编辑器 */
 .week-editor-card {
-  margin-bottom: 22rpx;
-  padding: 22rpx 24rpx 26rpx;
+  margin-bottom: 16rpx;
+  padding: 14rpx 20rpx 18rpx;
   border: 4rpx solid rgba(47, 93, 98, 0.18);
   border-radius: 34rpx;
   background: rgba(255, 253, 240, 0.96);
@@ -842,10 +858,10 @@ onMounted(async () => {
 }
 
 .common-task-box {
-  margin-bottom: 16rpx;
-  padding: 18rpx;
-  border: 3rpx solid rgba(244, 114, 182, 0.22);
-  border-radius: 28rpx;
+  margin-bottom: 8rpx;
+  padding: 10rpx 14rpx;
+  border: 2rpx solid rgba(244, 114, 182, 0.18);
+  border-radius: 18rpx;
   background: linear-gradient(135deg, #fff7ed, #fdf2f8);
 }
 
@@ -874,36 +890,41 @@ onMounted(async () => {
 
 .week-editor-grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14rpx;
-  margin-bottom: 18rpx;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
 }
 
 .day-editor {
-  width: calc(50% - 7rpx);
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
-  padding: 12rpx;
-  border: 3rpx solid rgba(14, 116, 144, 0.16);
-  border-radius: 22rpx;
-  background: rgba(240, 249, 255, 0.8);
+  gap: 4rpx;
+  padding: 10rpx 16rpx;
+  border: 2rpx solid rgba(14, 116, 144, 0.12);
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ecfeff 100%);
+}
+
+.day-editor:nth-child(even) {
+  background: linear-gradient(135deg, #fff7ed 0%, #fef9c3 100%);
 }
 
 .editor-weekday {
   color: #0f766e;
-  font-size: 28rpx;
+  font-size: 24rpx;
   font-weight: 900;
 }
 
 .editor-date {
-  color: #64748b;
-  font-size: 22rpx;
-  font-weight: 800;
+  color: #94a3b8;
+  font-size: 18rpx;
+  font-weight: 700;
 }
 
 .editor-textarea {
-  min-height: 100rpx;
+  min-height: 60rpx;
+  max-height: 120rpx;
 }
 
 .save-week-btn {

@@ -1,6 +1,6 @@
 <template>
   <uni-popup ref="popup" type="dialog">
-    <uni-dialog title="提示" :content="dialogContent" />
+    <uni-popup-dialog title="提示" :content="dialogContent" />
   </uni-popup>
   <router-view />
 </template>

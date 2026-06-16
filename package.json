@@ -15,7 +15,6 @@
     "@dcloudio/uni-mp-weixin": "^3.0.0-4010120250228001",
     "@dcloudio/uni-ui": "^1.5.6",
     "pinia": "^2.3.0",
-    "pinia-plugin-uni-uni-storages": "^1.0.0",
     "vue": "^3.5.13",
     "vue-i18n": "^10.0.6"
   },
@@ -23,8 +22,10 @@
     "@dcloudio/types": "^3.4.19",
     "@dcloudio/uni-automator": "^3.0.0-4010120250228001",
     "@dcloudio/uni-cli-shared": "^3.0.0-4010120250228001",
-    "@dcloudio/vite-plugin-uni": "^3.0.0-4010120250228001",
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-5010320260611001",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "sass": "^1.101.0",
     "typescript": "~5.7.0",
-    "vite": "^6.0.7"
+    "vite": "^5.4.21"
   }
 }
